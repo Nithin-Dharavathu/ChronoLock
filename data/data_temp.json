@@ -1,0 +1,34 @@
+[
+    {
+        "id": 1,
+        "name": "Haircut",
+        "price": 500,
+        "staff": "John",
+        "description": "Haircut service",
+        "experience": "5 years"
+    },
+    {
+        "id": 2,
+        "name": "Nail Care",
+        "price": 1500,
+        "staff": "Anusha",
+        "description": "Nail care service",
+        "experience": "3 years"
+    },
+    {
+        "id": 3,
+        "name": "string",
+        "price": 50000,
+        "staff": "string",
+        "description": "string",
+        "experience": "string"
+    },
+    {
+        "id": 4,
+        "name": "Haircut & bread",
+        "price": 1000,
+        "staff": "raffin",
+        "description": "Haircut & bread service",
+        "experience": "8 years"
+    }
+]
