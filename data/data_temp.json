@@ -18,14 +18,14 @@
     {
         "id": 3,
         "name": "string",
-        "price": 50000,
+        "price": 1000,
         "staff": "string",
         "description": "string",
         "experience": "string"
     },
     {
         "id": 4,
-        "name": "Haircut & bread",
+        "name": "bread",
         "price": 1000,
         "staff": "raffin",
         "description": "Haircut & bread service",
