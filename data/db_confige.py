@@ -11,3 +11,7 @@ engine = create_async_engine(
     DATABASE_URL,
     echo=True
 )
+
+async def get_db():
+    async with engine.begin() as conn:
+        yield conn

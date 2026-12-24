@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional
 
-class Service(BaseModel):
+class ServiceClass(BaseModel):
     id: int = Field(description="id number of the service")
     name : str = Field(description="Name of the service provided")
     price : int = Field(description="Price of the service charged")

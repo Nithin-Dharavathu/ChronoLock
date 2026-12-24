@@ -1,9 +1,8 @@
-from fastapi import APIRouter, HTTPException, Header, status
 from typing import Optional
-import json
+from fastapi import APIRouter, HTTPException, Header, status
 
-from data.read_data import Read_Data
-from schema import Service, UpdateService
+from data.services import CrudService
+from src.schema import ServiceClass, UpdateService
 
 router = APIRouter()
 
@@ -14,9 +13,10 @@ async def health_point() -> dict:
         "message" : "server running",
         "version" : "1.0.0.0",
         "description" : "concurrency-safe Reservation & payment Engine",
-        "author" : "Nitin Dharavathu",
+        "author" : "Nithin Dharavathu",
         "email" : "nithindharavath01@gmail.com",
     }
+
 
 @router.get("/headers", status_code=status.HTTP_200_OK)
 async def headers_route(
@@ -34,67 +34,47 @@ async def headers_route(
 
     return header_structure
 
+
 @router.get("/services", status_code=status.HTTP_200_OK)
 async def get_all_services() -> list:
-    data = Read_Data()
+    data = await CrudService.all_services()
     return data
+
 
 @router.get("/services/{id}", status_code=status.HTTP_200_OK)
 async def get_service_id_detail(id: int) -> dict:
-    data = Read_Data()
-    for service in data:
-        if id == service["id"]:
-            return service
+    data = await CrudService.service_detail(id)
+    return data
     raise HTTPException(
         status_code=404,
         detail="service not found"
     )
 
+
 @router.post("/create_service", status_code=status.HTTP_201_CREATED)
-async def create_service(service: Service) -> dict:
-    data = Read_Data()
-    service.id = len(data) + 1
-    with open("data/data_temp.json", "w") as f:
-        data.append(service.model_dump())
-        json.dump(data, f, indent=4)
+async def create_service(service: ServiceClass) -> dict:
+    new_service = await CrudService.create_service(service)
+    return new_service
     raise HTTPException(
         status_code=201,
         detail=f"sucessfully created {service}"
     )
 
+
 @router.put("/edit_service/{id}", status_code=status.HTTP_202_ACCEPTED)
-async def edit_service(id:int, updated_service:UpdateService) -> dict:
-    data = Read_Data()
-    for index, service in enumerate(data):
-        if service["id"] == id:
-            updated_data = updated_service.model_dump(exclude_unset=True)
-            service.update(updated_data)
-            data[index] = service
-
-            with open("data/data_temp.json", "w") as f:
-                json.dump(data, f, indent=4)
-
-            return{
-                "message" : "sucessfully updated",
-                "updated_service" : updated_service
-            }
+async def edit_service(id:int, updated_service:UpdateService) -> int:
+    edited_values = await CrudService.update_service(id, updated_service)
+    return edited_values
     raise HTTPException(
         status_code=404,
         detail="Service ID not found"
     )
 
+
 @router.delete("/delte_service/{id}", status_code=status.HTTP_200_OK)
 async def delete_service(id:int) -> dict:
-    data = Read_Data()
-    for index, service in enumerate(data):
-        if id == service["id"]:
-            data.pop(index)
-            with open("data/data_temp.json", "w") as f:
-                json.dump(data, f, indent=4)
-            return{
-                "message" : "deleted service",
-                "service" : service
-            }
+    deleted_service = await CrudService.remove_service(id)
+    return deleted_service
     raise HTTPException(
         status_code=404,
         detail="Service ID not found"
