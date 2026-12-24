@@ -1,8 +1,6 @@
-from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy import Column, Integer, String
 
-class Base(DeclarativeBase):
-    pass
+from data.base import Base
 
 class Services(Base):
 
