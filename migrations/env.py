@@ -7,7 +7,6 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from data.base import Base
 from data import model
-from src.auth import models
 
 from data.db_confige import engine
 
