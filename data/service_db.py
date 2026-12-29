@@ -4,7 +4,7 @@ from data.db_confige import engine
 from data.model import services_table
 from src.schema import ServiceClass, UpdateService
 
-class CrudService:
+class serviceoperations:
 
     @staticmethod
     async def all_services():
