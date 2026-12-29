@@ -1,8 +1,11 @@
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Header, status
+from fastapi import APIRouter, HTTPException, Header, status, Depends
 
+from src.auth.dependices import BearerToken
 from data.service_db import serviceoperations
 from src.schema import ServiceClass, UpdateService
+
+bearer_access_token = BearerToken()
 
 servicerouter = APIRouter()
 
@@ -33,7 +36,7 @@ async def headers_route(
 
 
 @servicerouter.get("/services", status_code=status.HTTP_200_OK)
-async def get_all_services() -> list:
+async def get_all_services(user_cred= Depends(bearer_access_token)) -> list:
     data = await serviceoperations.all_services()
     if not data:
         raise HTTPException(
@@ -44,7 +47,7 @@ async def get_all_services() -> list:
 
 
 @servicerouter.get("/services/{id}", status_code=status.HTTP_200_OK)
-async def get_service_id_detail(id: int) -> dict:
+async def get_service_id_detail(id: int, user_cred= Depends(bearer_access_token)) -> dict:
     service = await serviceoperations.service_detail(id)
     if service is None:
         raise HTTPException(
@@ -55,7 +58,7 @@ async def get_service_id_detail(id: int) -> dict:
 
 
 @servicerouter.post("/create_service", status_code=status.HTTP_201_CREATED)
-async def create_service(service: ServiceClass) -> dict:
+async def create_service(service: ServiceClass, user_cred= Depends(bearer_access_token)) -> dict:
     new_service = await serviceoperations.create_service(service)
 
     return{
@@ -64,7 +67,7 @@ async def create_service(service: ServiceClass) -> dict:
     }
 
 @servicerouter.put("/edit_service/{id}", status_code=status.HTTP_200_OK)
-async def modify_service(id:int, updated_service:UpdateService) -> dict:
+async def modify_service(id:int, updated_service:UpdateService, user_cred= Depends(bearer_access_token)) -> dict:
     Edited_service = await serviceoperations.update_service(id, updated_service)
     if Edited_service == 0:
         raise HTTPException(
@@ -78,7 +81,7 @@ async def modify_service(id:int, updated_service:UpdateService) -> dict:
 
 
 @servicerouter.delete("/delte_service/{id}", status_code=status.HTTP_200_OK)
-async def remove_service(id:int) -> dict:
+async def remove_service(id:int, user_cred= Depends(bearer_access_token)) -> dict:
     deleted_service = await serviceoperations.remove_service(id)
     if deleted_service["row deleted"]  == 0:
         raise HTTPException(
