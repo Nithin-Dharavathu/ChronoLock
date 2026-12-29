@@ -21,3 +21,7 @@ class UserDetails(BaseModel):
     last_name: Optional[str] = Field(description="second name of the user")
     password: str = Field(max_length=12, min_length=5, description="password for the user login")
     email: str = Field(description="email id of the user")
+
+class UserLogin(BaseModel):
+    email: str = Field(description="email address of the user email")
+    password: str = Field(description="password of the application setup by user")
