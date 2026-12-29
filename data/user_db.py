@@ -10,7 +10,7 @@ class useroperations:
     async def create_user(userdetails: UserDetails) -> dict:
         async with engine.begin() as conn:
             query = insert(users_table).values(
-                **userdetails.model_dump()
+                userdetails
             )
             await conn.execute(query)
             return{
@@ -18,13 +18,28 @@ class useroperations:
             }
 
     @staticmethod
-    async def get_user_details(email: str, password: str):
+    async def get_user_details(email: str):
         async with engine.connect() as conn:
-            query = select(users_table).where(users_table.c.email == email, users_table.c.password == password)
+            query = select(users_table).where(users_table.c.email == email)
             result = await conn.execute(query)
             data = result.mappings().first()
             return dict(data) if data else None
 
     @staticmethod
-    async def delete_user() -> dict:
-        pass
+    async def user_check(email: str) -> bool:
+        async with engine.connect() as conn:
+            query = select(users_table).where(users_table.c.email == email)
+            result = await conn.execute(query)
+            data = result.mappings().first()
+            if data is None:
+                return False
+            else:
+                return True
+
+    @staticmethod
+    async def get_hashed_password(email: str) -> str | None :
+        async with engine.connect() as conn:
+            query = select(users_table.c.password).where(users_table.c.email == email)
+            result = await conn.execute(query)
+            password = result.scalar_one_or_none()
+            return password
